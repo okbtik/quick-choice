@@ -1,1 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Quick Choice</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --text: #2c333f;
+      --muted: #7a8394;
+      --border: #dfe3ea;
+      --primary: #4f6d9a;
+      --primary-hover: #3f5980;
+      --soft-tint: #eef3f9;
+      --soft-border: #9cb3d4;
+      --soft-text: #2b4366;
+      --danger: #c85a5a;
+    }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 18px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 74px;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: 2px solid var(--soft-border);
+      border-color: var(--soft-border);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .option-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .option-card input {
+      border: none;
+      padding: 6px 4px;
+      font-size: 1rem;
+      background: transparent;
+    }
+
+    .option-card input:focus {
+      outline: none;
+    }
+
+    .remove-btn {
+      background: #fdf4f4;
+      color: var(--danger);
+      border: 1px solid #f3d4d4;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--primary);
+      border: 1.5px dashed var(--soft-border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ok-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ok-btn:active {
+      background: var(--primary-hover);
+    }
+
+    .answer-question {
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+      padding: 8px 4px;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: -4px 0 2px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 1.12rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .choice-btn .check-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+    }
+
+    .choice-btn.selected {
+      background: var(--soft-tint);
+      border-color: var(--soft-border);
+      color: var(--soft-text);
+      font-weight: 600;
+    }
+
+    .choice-btn.selected .check-dot {
+      background: var(--soft-border);
+      border-color: var(--soft-border);
+      color: #ffffff;
+    }
+
+    .note-card {
+      margin-top: 4px;
+    }
+
+    .note-card textarea {
+      min-height: 88px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Edit View -->
+    <section id="editView" class="app">
+      <div class="header">
+        <h1 class="title">Create Question</h1>
+        <button type="button" class="ghost-btn" id="resetYesNoBtn">Reset to Yes / No</button>
+      </div>
+
+      <div class="card">
+        <label for="questionInput">Question (optional)</label>
+        <textarea id="questionInput" placeholder="e.g., Are you upset about earlier?"></textarea>
+      </div>
+
+      <div id="optionsList" class="options-list"></div>
+
+      <button type="button" class="add-btn" id="addOptionBtn">+ Add Option</button>
+      <button type="button" class="ok-btn" id="startAnswerBtn">OK</button>
+    </section>
+
+    <!-- Answer View -->
+    <section id="answerView" class="app hidden">
+      <div class="header">
+        <span class="title">Question</span>
+        <div class="header-actions">
+          <button type="button" class="ghost-btn" id="clearSelectionBtn">Clear</button>
+          <button type="button" class="ghost-btn" id="backToEditBtn">Edit</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="answerQuestion" class="answer-question"></div>
+      </div>
+
+      <div class="hint-text">Tap to select</div>
+
+      <div id="choiceButtons" class="options-list"></div>
+
+      <div class="card note-card">
+        <label for="noteInput">Note (optional)</label>
+        <textarea id="noteInput" placeholder="Write anything you'd like to add..."></textarea>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function createId() {
+      return (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+    }
+
+    let state = {
+      question: "",
+      options: [
+        { id: createId(), text: "Yes" },
+        { id: createId(), text: "No" }
+      ],
+      selectedId: null,
+      note: ""
+    };
+
+    const editView = document.getElementById("editView");
+    const answerView = document.getElementById("answerView");
+
+    const questionInput = document.getElementById("questionInput");
+    const optionsList = document.getElementById("optionsList");
+    const addOptionBtn = document.getElementById("addOptionBtn");
+    const resetYesNoBtn = document.getElementById("resetYesNoBtn");
+    const startAnswerBtn = document.getElementById("startAnswerBtn");
+
+    const answerQuestion = document.getElementById("answerQuestion");
+    const choiceButtons = document.getElementById("choiceButtons");
+    const noteInput = document.getElementById("noteInput");
+    const clearSelectionBtn = document.getElementById("clearSelectionBtn");
+    const backToEditBtn = document.getElementById("backToEditBtn");
+
+    function showView(viewName) {
+      editView.classList.toggle("hidden", viewName !== "edit");
+      answerView.classList.toggle("hidden", viewName !== "answer");
+    }
+
+    function renderEditOptions() {
+      optionsList.innerHTML = "";
+      state.options.forEach((opt, idx) => {
+        const card = document.createElement("div");
+        card.className = "option-card";
+
+        const num = document.createElement("span");
+        num.className = "option-num";
+        num.textContent = `${idx + 1}`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = opt.text;
+        input.placeholder = `Option ${idx + 1}`;
+        input.addEventListener("input", (e) => {
+          opt.text = e.target.value;
+        });
+
+        card.appendChild(num);
+        card.appendChild(input);
+
+        if (state.options.length > 2) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "remove-btn";
+          delBtn.textContent = "Remove";
+          delBtn.addEventListener("click", () => {
+            state.options = state.options.filter((item) => item.id !== opt.id);
+            renderEditOptions();
+          });
+          card.appendChild(delBtn);
+        }
+
+        optionsList.appendChild(card);
+      });
+    }
+
+    function renderAnswerChoices() {
+      const validOptions = state.options.map((opt, idx) => ({
+        ...opt,
+        displayText: opt.text.trim() || `Option ${idx + 1}`
+      }));
+
+      answerQuestion.textContent = state.question || "Please choose an option";
+      choiceButtons.innerHTML = "";
+
+      validOptions.forEach((opt) => {
+        const isSelected = state.selectedId === opt.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn" + (isSelected ? " selected" : "");
+
+        const label = document.createElement("span");
+        label.textContent = opt.displayText;
+
+        const dot = document.createElement("span");
+        dot.className = "check-dot";
+        dot.textContent = "✓";
+
+        btn.appendChild(label);
+        btn.appendChild(dot);
+
+        btn.addEventListener("click", () => {
+          state.selectedId = (state.selectedId === opt.id) ? null : opt.id;
+          renderAnswerChoices();
+        });
+
+        choiceButtons.appendChild(btn);
+      });
+    }
+
+    function openAnswerView() {
+      state.question = questionInput.value.trim();
+      state.selectedId = null;
+      state.note = "";
+      noteInput.value = "";
+      renderAnswerChoices();
+      showView("answer");
+    }
+
+    noteInput.addEventListener("input", (e) => {
+      state.note = e.target.value;
+    });
+
+    addOptionBtn.addEventListener("click", () => {
+      state.options.push({
+        id: createId(),
+        text: `Option ${state.options.length + 1}`
+      });
+      renderEditOptions();
+    });
+
+    resetYesNoBtn.addEventListener("click", () => {
+      state.options = [
+        { id: createId(), text: "Yes" },
+        { id: createId(), text: "No" }
+      ];
+      renderEditOptions();
+    });
+
+    startAnswerBtn.addEventListener("click", openAnswerView);
+
+    clearSelectionBtn.addEventListener("click", () => {
+      state.selectedId = null;
+      state.note = "";
+      noteInput.value = "";
+      renderAnswerChoices();
+    });
+
+    backToEditBtn.addEventListener("click", () => {
+      questionInput.value = state.question;
+      renderEditOptions();
+      showView("edit");
+    });
+
+    renderEditOptions();
+  </script>
+</body>
+</html>
